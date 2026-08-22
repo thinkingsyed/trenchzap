@@ -1,0 +1,30 @@
+name = "trenchzap"
+main = "server/index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+# Durable Object configuration for Cloudflare Workers Free Tier
+[durable_objects]
+bindings = [
+  { name = "PUMP_LISTENER", class_name = "PumpListenerDO" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PumpListenerDO"]
+
+# Free Tier Environment Settings
+[vars]
+ENVIRONMENT = "production"
+PUMPPORTAL_WS_URL = "wss://pumpportal.fun/api/data"
+PUMPFUN_API_BASE = "https://frontend-api-v3.pump.fun"
+PUMPFUN_ADVANCED_API = "https://advanced-api-v2.pump.fun"
+
+# 1-Minute Cron Trigger: Wakes DO worker every minute to ingest migrations & maintain 24/7 sync
+[triggers]
+crons = ["* * * * *"]
+
